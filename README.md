@@ -265,6 +265,35 @@ echo 'app="APACHE-Solr"' | fofax -fs 5
 
 如上只输出了 4 条数据，是因为 FoFaX 自动对重复的数据进行了去重。
 
+### 免费查询尽可能多获取数据
+
+免费 API 单次查询通常最多只能稳定获取 10000 条左右的数据。如果希望在不使用 `-coin` 的前提下尽可能多获取结果，可以添加 `-auto-split-time` 参数。程序会自动移动 `before="..."` 时间游标，把一个大查询尽量拆成多个接近 10000 条的时间窗口依次拉取。
+
+```console
+fofax -q 'app="neo4j"' -fs 50000 -auto-split-time >> neo4j.txt
+```
+
+如果想直接拿 URL，可以和 `-ffi` 一起使用：
+
+```console
+fofax -q 'app="neo4j"' -fs 50000 -auto-split-time -ffi >> neo4j_url.txt
+```
+
+运行时会看到类似下面的日志，表示程序已经自动计算累计总量并继续向更早的时间窗口推进：
+
+```console
+2026/03/23 14:55:01 [INFO] Auto split baseline before="2026-03-24 06:54:56" total=107671
+2026/03/23 14:55:20 [SUCC] Fetch Data From FoFa: [10000/107671]
+2026/03/23 14:56:34 [INFO] Auto split move cursor to before="2026-01-07 18:35:18" remaining-total=97671
+2026/03/23 14:56:35 [SUCC] Fetch Data From FoFa: [2000/97671]
+```
+
+说明：
+
+- `-auto-split-time` 的目标是尽可能多获取数据，而不是严格保证与原始查询结果完全一致。
+- 输出结果仍然会按 fofax 现有逻辑去重，所以最终落盘行数可能小于 `-fs`。
+- 如果原始查询里已经手工带了 `before=` 或 `after=`，则不会再自动追加时间切片。
+
 ### 排除查询
 
 添加 `-e` 参数，排除蜜罐的干扰。

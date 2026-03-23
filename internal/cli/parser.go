@@ -92,6 +92,8 @@ type filter struct {
 	// 搜索数
 	FetchSize int
 	OldData   bool
+	// 免费查询命中超过 10000 时，按时间自动切分
+	AutoSplitTime bool
 }
 type config struct {
 	// fofa 地址
@@ -183,6 +185,7 @@ func init() {
 		flags.BoolVarP(&args.Include, "include", "i", args.Include, "Include the honeypot."),
 		flags.BoolVarP(&args.OldData, "full", "od", args.Include, "Include the historic data (old Data)."),
 		flags.BoolVarP(&args.ExcludeCountryCN, "exclude-country-cn", "ec", false, "Exclude CN."),
+		flags.BoolVar(&args.AutoSplitTime, "auto-split-time", false, "Automatically continue free queries with before=\"...\" when the result window exceeds 10000"),
 		// 就是没用
 		flags.BoolVarP(&args.UniqByQuery, "unique-by-query", "ubq", false, "De-duplicate the input source"),
 	)

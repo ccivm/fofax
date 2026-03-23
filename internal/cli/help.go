@@ -51,6 +51,10 @@ var UsageLists = []fgx{
 		Comment: `搜索  app="APACHE-Solr" 中排除蜜罐的前十条数据`,
 	},
 	{
+		Usage:   `fofax -q 'app="neo4j"' -fs 50000 -auto-split-time >> neo4j.txt`,
+		Comment: `免费查询时按 before 时间游标自动切片，尽可能多获取超过 10000 条的数据`,
+	},
+	{
 		Usage:   `fofax -use`,
 		Comment: "打印 fofa 语法规则",
 	},

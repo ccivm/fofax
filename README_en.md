@@ -283,6 +283,35 @@ echo 'app="APACHE-Solr"' | fofax -fs 5
 
 As above, only 4 data are output because fofax automatically de-duplicates the data.
 
+### Get More Than 10000 Free Results
+
+The free FOFA API usually stops at around 10000 results for a single query. If you want fofax to keep fetching as much data as possible without using `-coin`, add `-auto-split-time`. fofax will move a `before="..."` time cursor automatically and split one large query into multiple time windows close to 10000 results each.
+
+```console
+fofax -q 'app="neo4j"' -fs 50000 -auto-split-time >> neo4j.txt
+```
+
+You can combine it with `-ffi` if you want URLs directly:
+
+```console
+fofax -q 'app="neo4j"' -fs 50000 -auto-split-time -ffi >> neo4j_url.txt
+```
+
+Typical logs look like this:
+
+```console
+2026/03/23 14:55:01 [INFO] Auto split baseline before="2026-03-24 06:54:56" total=107671
+2026/03/23 14:55:20 [SUCC] Fetch Data From FoFa: [10000/107671]
+2026/03/23 14:56:34 [INFO] Auto split move cursor to before="2026-01-07 18:35:18" remaining-total=97671
+2026/03/23 14:56:35 [SUCC] Fetch Data From FoFa: [2000/97671]
+```
+
+Notes:
+
+- `-auto-split-time` is designed to fetch as much data as possible, not to guarantee a perfect one-to-one reconstruction of the original FOFA result set.
+- fofax still de-duplicates output, so the final number of lines can be smaller than `-fs`.
+- If your original query already contains `before=` or `after=`, automatic time splitting is skipped.
+
 ### Exclude queries
 
 Add the `-e` argument to exclude honeypots.
